@@ -42,12 +42,12 @@ def array(x, limit=1024):
     return x
 
 
-def number(x, lo=-100, hi=100):
+def number(x, lo=-100, hi=100, *, min_exponent=-36):
     require(type(x) in (str, int, D) and re.fullmatch(
         r"-?[0-9]{1,30}(?:\.[0-9]{1,80})?(?:[Ee][+-]?[0-9]{1,3})?", str(x)),
         "expected decimal, use strings for exact input")
     n = D(x)
-    require(lo <= n <= hi and (not n or n.adjusted() >= -36)
+    require(lo <= n <= hi and (not n or n.adjusted() >= min_exponent)
             and len(n.as_tuple().digits) <= 60, f"number outside supported range [{lo}, {hi}] or precision")
     return n
 

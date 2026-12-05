@@ -113,22 +113,39 @@ def moments(flows, factors):
 def solve(evaluate, target, lower):
     """Safeguarded Newton. Positive future redemption makes price strictly decreasing."""
     require(target > 0, "target dirty price must be positive")
-    lo, hi = lower, D(10)
-    require(evaluate(lo)[0] >= target >= evaluate(hi)[0], "target outside solver bracket")
-    x = D("0.05")
-    previous_error = D("Infinity")
+    # Start at zero so exact zero yields and flat spreads survive a wire round trip.
+    # Allow a few guard digits for clean-to-dirty reconstruction at 50-digit precision.
+    noise = target * D("1e-47")
+    price_tol = target * D("1e-30")
+    x = D(0)
+    price, slope, _ = evaluate(x)
+    error = price-target
+    if abs(error) <= noise:
+        return x, error, 0
+
+    # Monotonicity tells us which side of zero can contain the solution.
+    lo, hi = (x, D(10)) if error > 0 else (lower, x)
+    edge = hi if error > 0 else lo
+    edge_error = evaluate(edge)[0]-target
+    if abs(edge_error) <= noise:
+        return edge, edge_error, 0
+    require((edge_error > 0) != (error > 0), "target outside solver bracket")
+
+    bisect = False
     for iteration in range(1, 161):
+        candidate = x + error/slope
+        previous_error = abs(error)
+        x = candidate if not bisect and lo < candidate < hi else (lo+hi)/2
         price, slope, _ = evaluate(x)
         error = price-target
-        if abs(error) <= target * D("1e-30"):
+        # A price-only stopping test loses the sign or magnitude of tiny rates.
+        # Also bound the implied Newton correction, down to arithmetic noise.
+        if abs(error) <= min(price_tol, noise + slope*abs(x)*D("1e-12")):
             return x, error, iteration
         if error > 0:
             lo = x
         else:
             hi = x
-        candidate = x + error/slope
-        # Force bracket contraction even in the steep, near-singular tail.
-        slow = iteration % 5 == 0 and abs(error) > previous_error/4
-        x = candidate if lo < candidate < hi and not slow else (lo+hi)/2
-        previous_error = abs(error)
+        # A steep tail can give tiny Newton steps. Force a bisection on slow progress.
+        bisect = iteration % 5 == 0 and abs(error) > previous_error/4
     raise ValueError("solver failed residual tolerance")

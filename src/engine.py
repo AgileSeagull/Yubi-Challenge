@@ -57,7 +57,8 @@ def _price(r):
         out["solver"] = dict(residual=residual, iterations=iterations)
     else:
         require(curve or key in m, "missing yield or solve_clean")
-        rate = number(m.get(key, 0), -20000 if curve else lower, 100000 if curve else 10)*scale
+        rate = number(m.get(key, 0), -20000 if curve else lower,
+                      100000 if curve else 10, min_exponent=-60)*scale
     out[key] = rate/scale
     factors0 = tuple(factors(rate))
     dirty, first, second = moments(flows, factors0)
