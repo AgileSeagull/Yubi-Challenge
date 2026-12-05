@@ -1,11 +1,17 @@
 PYTHON ?= python3
 .PHONY: run test bench desk
 run:
-	$(PYTHON) -m compileall -q src
-	$(PYTHON) -m src examples/book.jsonl
+	@$(PYTHON) -m compileall -q src
+	@$(PYTHON) -m src examples/book.jsonl
 test:
-	$(PYTHON) -m unittest discover -v
+	@$(PYTHON) -m unittest discover -v
 bench:
-	$(PYTHON) -m benchmarks.run
+	@$(PYTHON) -m benchmarks.run
 desk:
-	$(PYTHON) -m src --serve
+	@$(PYTHON) -m src --serve
+
+.PHONY: prepare packet
+prepare:
+	@$(PYTHON) tools/submission.py prepare
+packet:
+	@$(PYTHON) tools/submission.py packet
