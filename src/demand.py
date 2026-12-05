@@ -20,6 +20,8 @@ def model(spec):
         n = len(pairs)
         require(n >= 3, "need at least three observations")
         x, y = (sum(v)/n for v in zip(*pairs))
+        if all(q == pairs[0][1] for _, q in pairs):
+            y = pairs[0][1]  # Avoid spurious variance from rounding the mean.
         xx = sum((p-x)**2 for p, q in pairs)
         require(xx > D("1e-24"), "insufficient price variation")
         beta = sum((p-x)*(q-y) for p, q in pairs)/xx

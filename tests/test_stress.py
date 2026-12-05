@@ -75,6 +75,12 @@ class Stress(unittest.TestCase):
             self.assertAlmostEqual((a-b)*500, q["dv01"], places=12)
             self.assertAlmostEqual((a+b-2*q["dirty"])*10**14/q["dirty"], q["convexity"], places=9)
 
+    def test_constant_quantity_has_undefined_r_squared(self):
+        obs = [dict(price=p, quantity=37) for p in range(94, 102)]
+        fit = price(dict(plain(), demand=dict(observations=obs)))["demand"]
+        self.assertEqual(fit["elasticity"], 0)
+        self.assertIsNone(fit["r_squared"])
+
     def test_no_silent_extrapolation_or_bad_demand(self):
         for m in [dict(sample()["market"],as_of="2026-12-05"),
                   dict(sample()["market"],nodes=[]), {"yield":0,"solve_clean":101}]:
