@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parline · Bond pricing</title><link rel="stylesheet" href="/style.css"><link rel="icon" href="data:,"><script defer src="/desk.js"></script></head>
+<body>
+<header><div class="wrap bar"><strong class="brand"><svg width="31" height="30" viewBox="0 0 31 30" aria-hidden="true"><path fill="#f46936" d="M0 26 7 9h6L6 26zm9 0L19 2h6L15 26zm9 0 7-17h6l-7 17z"/></svg>Parline</strong><span class="division">Fixed income</span><span class="status">Local engine</span></div></header>
+<main class="wrap"><div class="heading"><div><div class="eyebrow">VALUATION WORKSPACE</div><h1>Bond pricing</h1></div><button id="export" disabled>↓ &nbsp; Export valuation</button></div>
+<div class="layout">
+<aside class="card"><h2>Instrument</h2>
+<label>Example book<select id="example"></select></label>
+<form id="terms">
+<label>Settlement date<input type="date" id="settle" required></label>
+<div class="pair"><label>Coupon (decimal)<input id="coupon" required></label><label>Payments / year<select id="freq"><option>1</option><option>2</option><option>4</option><option>6</option><option>12</option></select></label></div>
+<label>Day count<select id="basis"><option>ACT/ACT-ICMA</option><option>ACT/ACT-ISDA</option><option>ACT/365F</option><option>ACT/360</option><option>30E/360</option><option>30U/360</option></select></label>
+<label>Original face amount<input id="face" required></label>
+<label><span id="rateLabel"></span><input id="rate" required></label>
+<button class="primary" type="submit">Reprice bond &nbsp; →</button>
+</form>
+<button id="edit">Edit full request</button>
+<p class="hint">Edit curve nodes, repayment dates, holidays and demand observations in the full request.</p>
+</aside>
+<section><div id="error" role="alert"></div><div id="results" hidden>
+<div class="card quote"><div class="line"><span class="eyebrow" id="mode"></span><span class="badge" id="asof"></span></div>
+<div class="prices"><div>Clean price<strong id="clean"></strong></div><div>Dirty price<strong id="dirty"></strong></div><div>Accrued interest<strong id="accrued"></strong></div></div>
+<div class="metrics"><div>Duration · yr<b id="duration"></b></div><div>Convexity · yr²<b id="convexity"></b></div><div>Position DV01<b id="dv"></b></div><div>Settlement amount<b id="amount"></b></div></div></div>
+<div class="card chart"><div class="line"><h2>Scenario analysis</h2><div class="tabs"><button id="priceTab">Price</button><button id="demandTab">Demand</button></div></div>
+<p id="caption"></p><svg id="plot" viewBox="0 0 720 218" role="img" aria-label="Repriced scenarios"></svg>
+<div class="line readout"><span id="move"></span><strong id="point"></strong></div>
+<input id="slider" type="range" min="0" max="40" value="20" aria-label="Inspect scenario">
+</div>
+<div class="card ledger"><div class="line"><h2>Cash flows</h2><span class="badge" id="count"></span></div><p>Amounts per 100 original face. Detached coupons are excluded.</p>
+<div class="scroll"><table><thead><tr><th>Payment</th><th>Coupon due</th><th>Principal</th><th>Discount</th><th>Present value</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<div class="card" id="risk"><h2>Curve exposure</h2><p>DV01 per 100 original face, allocated to each zero rate.</p><table><thead><tr><th>Curve node</th><th>Key rate DV01</th></tr></thead><tbody id="nodes"></tbody></table></div>
+<p id="audit"></p></div></section></div></main>
+<dialog id="editor"><h2>Full pricing request</h2><p>Use quoted decimals for precision. The desk requests full flows and a ±100 bp grid.</p><textarea id="json" spellcheck="false" aria-label="JSON request"></textarea><p id="syntax" role="alert"></p><div class="line"><button id="cancel">Cancel</button><button id="apply" class="primary">Apply and reprice</button></div></dialog>
+</body></html>
