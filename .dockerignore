@@ -1,0 +1,6 @@
+*
+!src/
+!examples/
+!tests/
+!benchmarks/
+**/__pycache__/

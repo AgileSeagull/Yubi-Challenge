@@ -1,0 +1,11 @@
+PYTHON ?= python3
+.PHONY: run test bench desk
+run:
+	$(PYTHON) -m compileall -q src
+	$(PYTHON) -m src examples/book.jsonl
+test:
+	$(PYTHON) -m unittest discover -v
+bench:
+	$(PYTHON) -m benchmarks.run
+desk:
+	$(PYTHON) -m src --serve
