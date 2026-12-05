@@ -3,7 +3,7 @@
 **Candidate Name** [Full Name]<br>
 **Institution & Roll Identifier** [College Name | Roll Number]<br>
 **GitHub Repository Link** [Repository URL]<br>
-**Target Commit Hash** `$Format:%H$` (expanded in the frozen export)
+**Target Commit Hash** `5a4b041`
 
 ## 1. Problem Definition
 
@@ -34,13 +34,13 @@ Centered log-log regression estimates demand elasticity and its conventional sta
 
 Redemption exhausts original principal. Settlement-day payments drop out. Ex dates detach only interest. Node DV01 sums to parallel DV01. Successful inversion requires relative dirty residual at most 1e−30.
 
-Tests compare 120 seeded bonds against exact rational annuities within 1e−45 relative error, invert 90 randomized schedules and independently bump curve nodes. Cases include stale curves, leap days, negative yields, negative accrued and 1,200 monthly periods. Bounded process batches preserve byte-identical output across worker counts in replay tests.
+Tests compare 120 seeded bonds against exact rational annuities within 1e−45 relative error, invert 90 randomized schedules and 60 nonflat curves, and independently bump curve nodes. Wire tests replay solved rates across zero and at bracket endpoints. Cases include stale curves, leap days, negative yields, negative accrued and 1,200 monthly periods. Bounded process batches preserve byte-identical output across worker counts in replay tests.
 
 ## 6. Empirical Benchmarks & Performance Metrics
 
-Linux x86-64, i5-13420H, 12 logical CPUs, CPython 3.12.16, seven passes. Each in-process pass parses, prices and serializes 1,500 semiannual quotes across 16 terms. Clearing caches per quote yielded 1,117 quotes/s median. Warm reuse reached 7,182 with p50/p95/p99 of 140/201/212 µs. The mixed example book reached 2,346 quotes/s warm.
+Linux x86-64, i5-13420H, 12 logical CPUs, CPython 3.12.16, seven passes. Each synthetic pass parses, prices and serializes 1,500 yields across 16 semiannual terms spanning 5–20 calendar-year offsets. Clearing caches per quote yielded 1,109 quotes/s median. Warm reuse reached 7,154 with p50/p95/p99 of 139/201/210 µs. An equal mix of the four examples reached 2,210 quotes/s warm.
 
-Including startup and pipes, 6,000-row batches reached 4,869 quotes/s on one worker and 10,104 on four. The four-worker median’s seeded bootstrap 95% interval was 9,739–10,260. Raw samples and workload definitions accompany the code.
+Including startup and pipes, 6,000-row batches reached 4,881 quotes/s on one worker and 10,223 on four. The four-worker median’s 95% interval was 9,981–10,512 across 5,000 seeded bootstrap resamples of pass rates. Raw samples and workload definitions accompany the code.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
@@ -49,3 +49,5 @@ Decimal powers cost CPU. Process isolation duplicates caches. At tenfold instrum
 ## 8. AI Assistance Audit Log
 
 OpenAI Codex (GPT-6) assisted with implementation, tests, benchmarking and documentation. Its initial compound discount assumption produced 99.429936 for Treasury 91282CDF5. Checking dated versus issue dates and the first-period denominator isolated the discrepancy. An explicit simple-first convention reproduces the published 99.429922 and accrued 0.03798 per 1,000. Regression tests retain both conventions and verify their derivatives.
+
+A separate audit found that the solver could return an unusable rounding residual for a true zero yield. Checking zero before Newton iteration fixed the failure. Regression tests now feed serialized solutions back into the pricing interface.
