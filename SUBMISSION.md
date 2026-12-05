@@ -1,9 +1,9 @@
 # Problem 1 – High-Precision Bond Pricing Engine
 
-**Candidate Name** [Full Name]<br>
-**Institution & Roll Identifier** [College Name | Roll Number]<br>
-**GitHub Repository Link** [Repository URL]<br>
-**Target Commit Hash** `5a4b041`
+**Candidate Name** Vishal Dev Verma<br>
+**Institution & Roll Identifier** Vellore Institute of Technology, Chennai | 23BCE1416<br>
+**GitHub Repository Link** https://github.com/AgileSeagull/Yubi-Challenge<br>
+**Target Commit Hash** `009797a`
 
 ## 1. Problem Definition
 
