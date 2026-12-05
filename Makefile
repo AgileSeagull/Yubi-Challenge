@@ -15,3 +15,9 @@ prepare:
 	@$(PYTHON) tools/submission.py prepare
 packet:
 	@$(PYTHON) tools/submission.py packet
+
+.PHONY: freeze verify
+freeze:
+	@$(PYTHON) tools/submission.py freeze
+verify:
+	@$(PYTHON) tools/submission.py verify

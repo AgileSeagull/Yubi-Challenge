@@ -1,18 +1,11 @@
-"""Personalize the tracked report, then export a SHA-stamped copy from committed HEAD."""
+"""Personalize, verify and export the report. No network operations."""
 import json
-from pathlib import Path
 import re
 import subprocess
 import sys
 import zipfile
 
-ROOT = Path(__file__).resolve().parents[1]
-REPORT = ROOT / "SUBMISSION.md"
-TOKEN = "$Format:%H$"
-
-
-def git(*args):
-    return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
+from stamp import ROOT, REPORT, commit_report, git, read, stamp, verified_head
 
 
 def header():
@@ -33,32 +26,53 @@ def header():
             f"**GitHub Repository Link** {repo}<br>\n")
 
 
-def main(mode):
-    text = REPORT.read_text(encoding="utf8")
+def personalized(text):
     start, end = text.index("**Candidate Name**"), text.index("**Target Commit Hash**")
-    personal = text[:start]+header()+text[end:]
-    if len(personal.split()) > 800 or TOKEN not in personal:
-        raise SystemExit("Check report length and the Git export placeholder")
-    if mode == "prepare":
-        REPORT.write_text(personal, encoding="utf8")
-        print("Review SUBMISSION.md and commit it before running make packet.")
-        return
-    if mode != "packet":
-        raise SystemExit("Use prepare or packet")
-    if personal != text or git("status", "--porcelain"):
-        raise SystemExit("Run make prepare, review changes and commit the intended final tree first.")
-    sha = git("rev-parse", "HEAD")
+    report = text[:start]+header()+text[end:]
+    if len(report.split()) > 800:
+        raise SystemExit("Shorten the report to at most 800 words")
+    return report
+
+
+def packet():
+    sha = verified_head()
+    report = git("show", "HEAD:SUBMISSION.md").decode()
+    if read("status", "--porcelain") or personalized(report) != report:
+        raise SystemExit("Commit the reviewed candidate report with make freeze first.")
     output = ROOT / "packet" / sha
     output.mkdir(parents=True, exist_ok=True)
     archive = output / "parline.zip"
     git("archive", "--format=zip", "-o", str(archive), sha)
     with zipfile.ZipFile(archive) as z:
-        report = z.read("SUBMISSION.md").decode()
-    if report != personal.replace(TOKEN, sha):
-        raise SystemExit("Export mismatch. Check .gitattributes and the committed report.")
-    (output / "SUBMISSION.md").write_text(report, encoding="utf8")
-    (output / "coordinator.txt").write_text(report.split("## 1.")[0].replace("<br>", "").replace(" (expanded in the frozen export)", ""), encoding="utf8")
-    print(f"Frozen export {output}\nTarget commit {sha}\nNo network actions taken.")
+        if z.read("SUBMISSION.md").decode() != report or "candidate.json" in z.namelist():
+            raise SystemExit("Archive verification failed")
+    expanded = stamp(report, sha)
+    (output / "SUBMISSION.md").write_text(expanded, encoding="utf8")
+    summary = expanded.split("## 1.")[0].replace("<br>", "").replace("**", "").replace("`", "")
+    (output / "coordinator.txt").write_text(summary, encoding="utf8")
+    print(f"Verified packet {output}\nTarget commit {sha}\nNothing was published.")
+
+
+def main(mode):
+    if mode == "verify":
+        print("Report SHA matches", verified_head())
+    elif mode == "prepare":
+        text = personalized(REPORT.read_text(encoding="utf8"))
+        REPORT.write_text(stamp(text, "pending"), encoding="utf8")
+        print("Review SUBMISSION.md, then run make freeze to create the local target commit.")
+    elif mode == "freeze":
+        text = REPORT.read_text(encoding="utf8")
+        if personalized(text) != text:
+            raise SystemExit("Run make prepare and review the report first.")
+        subprocess.run([sys.executable, "-m", "unittest", "discover", "-q"], cwd=ROOT, check=True)
+        subprocess.run([sys.executable, "-m", "src", "examples/book.jsonl"], cwd=ROOT,
+                       stdout=subprocess.DEVNULL, check=True)
+        commit_report("Finalize the reviewed candidate submission")
+        packet()
+    elif mode == "packet":
+        packet()
+    else:
+        raise SystemExit("Use prepare, freeze, verify or packet")
 
 
 if __name__ == "__main__":
