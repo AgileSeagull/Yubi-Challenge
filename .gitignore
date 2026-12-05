@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.zip
+
+/Yubi Assignment.pdf
+/candidate.json
+/packet/
